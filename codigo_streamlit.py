@@ -2,13 +2,15 @@ import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
-df = pd.read_csv("Dataset/dataset_limpio.csv")
 
 st.set_page_config(
     page_title="Proyecto Machine Learning",
     page_icon="📦",
     layout="wide"
 )
+
+# Cargamos el dataset una sola vez (antes lo estaba leyendo 3 veces en distintas secciones)
+df = pd.read_csv("Dataset/dataset_limpio.csv")
 
 # MENÚ LATERAL
 menu = st.sidebar.radio(
@@ -28,26 +30,27 @@ if menu == "Objetivo del proyecto":
     st.title("📦 Machine Learning Aplicado a la Predicción de Retrasos Logísticos")
 
     st.write("""
-        Los retrasos en las entregas representan uno de los principales desafíos dentro de la cadena de suministro, ya que generan costes adicionales, afecta al nivel de servicio y reduce la satisfacción del cliente. 
-        
-        Por ello, En este proyecto se aplicaron diferentes modelos de Machine Learning sobre datos relacionados con ventas, envíos, mercados y categorías de producto con el objetivo de identificar pedidos con mayor riesgo de retraso.
-        """)
+    Los retrasos en las entregas son uno de los problemas más comunes dentro de la cadena de suministro. 
+    Cuestan dinero, bajan el nivel de servicio y al final el que más lo nota es el cliente. 
+
+    Para este proyecto usé datos de ventas, envíos, mercados y categorías de producto para intentar predecir 
+    qué pedidos tienen más riesgo de llegar tarde.
+    """)
 
     st.header("🎯 Objetivo del proyecto")
 
     st.write("""
-    El objetivo del proyecto es identificar patrones que permitan detectar retrasos en las entregas con antelación.
+    La idea principal es detectar con antelación qué pedidos tienen más probabilidad de retrasarse.
 
+    Para llegar a esto seguí estos pasos:
 
-    Metodología del proyecto:
+    - Limpieza y preparación de los datos
+    - Análisis exploratorio para ver patrones y tendencias (EDA)
+    - Selección de las variables que parecían más relevantes
+    - Entrenamiento y evaluación de varios modelos
+    - Comparar resultados y quedarme con el que mejor funcionó
 
-    - Preparación y limpieza de datos
-    - Análisis exploratorio para identificar patrones y tendencias (EDA)
-    - Transformación y selección de variables relevantes
-    - Entrenamiento y evaluación de diferentes modelos predictivos
-    - Comparación de resultados y selección del modelo con mejor rendimiento
-
-    El modelo final busca mejorar la toma de decisiones y optimizar las operaciones dentro de la cadena de suministro. 
+    Con esto se busca ayudar a tomar mejores decisiones dentro de la cadena de suministro. 
     """)
 
 # SECCIÓN DATASET
@@ -56,9 +59,9 @@ elif menu == "Dataset":
     st.title("📊 Dataset")
 
     st.write("""
-    El dataset utilizado recoge información histórica de pedidos logísticos, incluyendo datos de ventas, envíos, clientes, productos y mercados.
-    
-    A partir de esta información, se analizan distintos factores que podrían estar relacionados con los retrasos en las entregas.
+    El dataset tiene información histórica de pedidos logísticos: ventas, envíos, clientes, productos y mercados.
+
+    A partir de esta información analicé qué factores podrían estar relacionados con los retrasos en las entregas.
     """)
 
     st.markdown("---")
@@ -66,10 +69,11 @@ elif menu == "Dataset":
     st.subheader("🎯 Variable objetivo")
 
     st.info("""
-    La variable objetivo utilizada en este proyecto es Late Delivery Risk, que indica si un pedido presenta riesgo de retraso en la entrega.
+    La variable objetivo es Late Delivery Risk, que indica si un pedido tiene riesgo de retraso:
     - 0 → Pedido entregado a tiempo
     - 1 → Pedido con riesgo de retraso
-    A partir de esta variable, se entrenaron diferentes modelos de clasificación para predecir posibles incidencias en las entregas.
+
+    Con esta variable entrené los distintos modelos de clasificación.
     """)
 
     st.markdown("---")
@@ -77,7 +81,8 @@ elif menu == "Dataset":
     st.subheader("📌 Principales variables del proyecto")
 
     st.write("""
-    Para construir los modelos se utilizaron diferentes tipos de información relacionada con las operaciones logísticas, las ventas y las características de los pedidos.
+    Para construir los modelos usé varios tipos de información relacionada con la parte logística, 
+    comercial y de los propios pedidos.
     """)
 
     st.markdown("""
@@ -93,7 +98,7 @@ elif menu == "Dataset":
     - Quantity
     - Discounts
 
-    ### 👥 Información referente a clientes y productos
+    ### 👥 Información de clientes y productos
     - Customer Segment
     - Category
 
@@ -105,9 +110,7 @@ elif menu == "Dataset":
 
     st.markdown("---")
 
-    st.subheader(" Vista previa del dataset")
-
-    df = pd.read_csv("Dataset/dataset_limpio.csv")
+    st.subheader("Vista previa del dataset")
 
     st.dataframe(df.head())
 
@@ -118,21 +121,19 @@ elif menu == "Análisis exploratorio":
     st.title("📈 Análisis exploratorio de datos")
 
     st.write("""
-    En esta sección se analizaron las principales variables del dataset para entender mejor el comportamiento de los pedidos e identificar posibles factores relacionados con los retrasos en laas entregas. 
+    Aquí analicé las variables principales del dataset para entender mejor el comportamiento de los pedidos 
+    e intentar ver qué factores se relacionan con los retrasos en las entregas.
     """)
-
 
     st.subheader("1. Distribución de la variable objetivo")
 
     st.write("""
-    Como punto de partida, analizamos la distribución de la variable objetivo para conocer la proporción de pedidos con y sin riesgo de retraso.
+    Lo primero que miré fue la proporción de pedidos con y sin riesgo de retraso.
     """)
-
-    df = pd.read_csv("Dataset/dataset_limpio.csv")
 
     late_counts = df["late_delivery_risk"].value_counts()
 
-    fig, ax = plt.subplots(figsize=(4,5))
+    fig, ax = plt.subplots(figsize=(4, 5))
 
     late_counts.plot(
         kind="bar",
@@ -145,7 +146,9 @@ elif menu == "Análisis exploratorio":
     st.pyplot(fig, use_container_width=False)
 
     st.info("""
-    La variable objetivo presenta una distribución bastante equilibrada entre pedidos con y sin retraso. Esto permite entrenar los modelos en condiciones adecuadas y, al mismo tiempo, pone de manifiesto que los retrasos forman parte de la operativa habitual y pueden afectar al nivel de servicio ofrecido al cliente.
+    La variable objetivo está bastante balanceada entre pedidos con y sin retraso, lo cual es bueno para 
+    entrenar los modelos. También muestra que los retrasos no son algo puntual, sino que forman parte del 
+    día a día de la operación y pueden afectar al servicio que se le da al cliente.
     """)
 
     st.markdown("---")
@@ -154,10 +157,10 @@ elif menu == "Análisis exploratorio":
     st.subheader("2. Shipping Mode vs Late Delivery Risk")
 
     st.write("""
-    En este gráfico analizamos cómo se comportan los retrasos según el modo de envío utilizado.
+    Aquí veo si el modo de envío tiene algo que ver con el retraso del pedido.
     """)
 
-    fig, ax = plt.subplots(figsize=(4,5))
+    fig, ax = plt.subplots(figsize=(4, 5))
 
     sns.countplot(
        data=df,
@@ -171,8 +174,10 @@ elif menu == "Análisis exploratorio":
     st.pyplot(fig, use_container_width=False)
 
     st.info("""
-    Standard Class es el modo de envío más utilizado y, por tanto, también concentra un mayor número de retrasos.
-    Sin embargo, también es importante observar el comportamiento de First Class, ya que aunque tiene menos volumen, presenta una proporción relevante de pedidos con retraso. 
+    Standard Class es el modo de envío más usado, así que también concentra la mayor parte de los retrasos.
+    First Class llama la atención porque, aunque tiene menos volumen, igual tiene bastantes pedidos retrasados. 
+    Same Day parece el más equilibrado, aunque supongo que es porque tiene mucho menos volumen y probablemente 
+    se trata como un servicio premium con más prioridad.
     """)
 
     st.markdown("---")
@@ -181,10 +186,10 @@ elif menu == "Análisis exploratorio":
     st.subheader("3. Market vs Late Delivery Risk")
 
     st.write("""
-    Analizamos cómo se distribuyen los pedidos con y sin retraso por los diferentes mercados. 
+    Ahora veo cómo se reparten los pedidos con y sin retraso según el mercado. 
     """)
 
-    fig, ax = plt.subplots(figsize=(5,4))
+    fig, ax = plt.subplots(figsize=(5, 4))
 
     sns.countplot(
        data=df,
@@ -196,8 +201,8 @@ elif menu == "Análisis exploratorio":
     st.pyplot(fig, use_container_width=False)
 
     st.info("""
-    LATAM y Europe concentran el mayor volumen de pedidos y, por tanto, también una parte importante de los retrasos.
-    Este análisis ayuda a identificar en qué mercados puede ser más necesario reforzar la planificación logística y el seguimiento de pedidos. 
+    LATAM y Europe son los mercados con más volumen de pedidos, y por lo tanto también los que más retrasos 
+    acumulan. Esto puede servir para saber en qué mercados conviene reforzar más la planificación logística.
     """)
 
     st.markdown("---")
@@ -206,10 +211,10 @@ elif menu == "Análisis exploratorio":
     st.subheader("4. Sales vs Late Delivery Risk")
 
     st.write("""
-    A continuación, analizamos si existe alguna diferencia en el volumen de ventas entre los pedidos retrasados y los entregados a tiempo.
+    Aquí quería ver si hay alguna diferencia en las ventas entre pedidos retrasados y los que llegaron a tiempo.
     """)
 
-    fig, ax = plt.subplots(figsize=(4,5))
+    fig, ax = plt.subplots(figsize=(4, 5))
 
     sns.boxplot(
         data=df,
@@ -224,8 +229,8 @@ elif menu == "Análisis exploratorio":
     st.pyplot(fig, use_container_width=False)
 
     st.info("""
-    Los pedidos con mayor valor de venta no parecen presentar un comportamiento diferente en términos de retrasos.
-    Esto indica que el riesgo de retraso probablemente esté más relacionado con factores operativos y logísticos que con el importe de la venta.
+    No se ve una diferencia clara entre los pedidos con más venta y los retrasos. Esto me hace pensar que el 
+    retraso depende más de temas operativos y logísticos que del importe del pedido en sí.
     """)
 
     st.markdown("---")
@@ -234,10 +239,10 @@ elif menu == "Análisis exploratorio":
     st.subheader("5. Correlation Heatmap")
 
     st.write("""
-    En este gráfico, vamos a ver cómo se relacionan entre sí las principales variables numéricas del dataset.
+    Por último, un heatmap para ver cómo se relacionan entre sí las variables numéricas del dataset.
     """)
 
-    fig, ax = plt.subplots(figsize=(4,5))
+    fig, ax = plt.subplots(figsize=(4, 5))
 
     sns.heatmap(
         df.corr(numeric_only=True),
@@ -251,8 +256,9 @@ elif menu == "Análisis exploratorio":
     st.pyplot(fig, use_container_width=False)
 
     st.info("""
-    Aunque existen algunas relaciones entre variables como ventas, descuentos o beneficios, no se observa una relación especialmente fuerte con la variable objetivo.
-    Esto sugiere que los retrasos no dependen de un único factor, sino de la combinación de múltiples variables, lo que justifica el uso de modelos de Machine Learning para identificar patrones más complejos.
+    Hay alguna relación entre variables como ventas, descuentos o beneficios, pero ninguna se relaciona 
+    fuerte con la variable objetivo. Esto tiene sentido: los retrasos no dependen de un solo factor, sino 
+    de la combinación de varios, y por eso tiene sentido usar Machine Learning en vez de una regla simple.
     """)
 
 
@@ -262,15 +268,16 @@ elif menu == "Machine Learning":
     st.title("🤖 Modelos de Machine Learning")
 
     st.write("""
-    Una vez explorados y preparados los datos, se entrenaron diferentes modelos de clasificación con el objetivo de predecir el riesgo de retraso en los pedidos.
+    Una vez explorados y preparados los datos, entrené varios modelos de clasificación para predecir 
+    el riesgo de retraso en los pedidos.
 
-    El propósito de esta fase fue comparar distintas alternativas y seleccionar la solución con mejor rendimiento predictivo.
+    La idea era comparar distintas opciones y quedarme con la que mejor funcionara.
     """)
 
     st.subheader("0. Preparación de los datos")
 
     st.write("""
-    Antes del entrenamiento, fue necesario preparar los datos para que pudieran ser utilizados por los algoritmos de Machine Learning.
+    Antes de entrenar nada, tuve que dejar los datos listos para que los algoritmos pudieran usarlos.
     """)
 
     st.markdown("""
@@ -292,7 +299,7 @@ elif menu == "Machine Learning":
     st.subheader("2. Modelos evaluados")
 
     st.write("""
-    Se probaron diferentes algoritmos de clasificación para comparar su capacidad de predecir retrasos en las entregas.
+    Probé varios algoritmos de clasificación para comparar cómo se les daba predecir los retrasos.
     """)
 
 
@@ -342,7 +349,7 @@ elif menu == "Machine Learning":
 
     st.markdown("---")
 
-    fig, ax = plt.subplots(figsize=(4,5))
+    fig, ax = plt.subplots(figsize=(4, 5))
 
     sns.barplot(
         data=results,
@@ -364,9 +371,10 @@ elif menu == "Machine Learning":
     col2.metric("Accuracy", "76.3%")
 
     st.info("""
-    Random Forest obtuvo el mejor rendimiento entre los modelos evaluados, alcanzando una precisión cercana al 76%.
+    Random Forest fue el que mejor resultado dio de todos los modelos que probé, con una accuracy cercana al 76%.
 
-    Esto indica que la combinación de múltiples árboles de decisión permite capturar mejor los patrones asociados a los retrasos que otros algoritmos más simples.
+    Tiene sentido, porque al combinar varios árboles de decisión el modelo puede captar mejor los patrones 
+    detrás de los retrasos que otros algoritmos más simples.
     """)
 
 
@@ -376,7 +384,8 @@ elif menu == "Resultados y conclusiones":
     st.title("📈 Resultados y conclusiones")
 
     st.write("""
-    Tras comparar los diferentes modelos de Machine Learning, Random Forest obtuvo el mejor rendimiento y fue seleccionado como modelo final para este proyecto.
+    Después de comparar los distintos modelos, Random Forest fue el que mejor rendimiento dio y por eso 
+    lo elegí como modelo final del proyecto.
     """)
 
     col1, col2 = st.columns(2)
@@ -388,11 +397,11 @@ elif menu == "Resultados y conclusiones":
     st.subheader("Conclusiones")
 
     st.markdown("""
-    - Los retrasos representan una parte relevante de los pedidos analizados.
-    - Standard Class concentra el mayor volumen de pedidos y retrasos.
-    - LATAM y Europe presentan una elevada concentración de actividad logística.
-    - No existe una única variable capaz de explicar los retrasos por sí sola.
-    - El riesgo de retraso depende de la combinación de múltiples factores operativos.
+    - Los retrasos son una parte importante de los pedidos analizados.
+    - Standard Class concentra el mayor volumen de pedidos y de retrasos.
+    - LATAM y Europe son los mercados con más actividad logística.
+    - No hay una sola variable que explique los retrasos por sí sola.
+    - El riesgo de retraso depende de varios factores operativos combinados.
     """)
 
     st.markdown("---")
@@ -400,14 +409,16 @@ elif menu == "Resultados y conclusiones":
     st.subheader("💡 Valor del proyecto")
 
     st.write("""
-    Una solución de este tipo podría utilizarse para identificar pedidos con mayor riesgo de retraso antes de que se produzca la incidencia.
+    Un modelo así podría usarse para detectar pedidos con riesgo de retraso antes de que el problema 
+    llegue a ocurrir.
 
-    Disponer de esta información permitiría priorizar recursos, mejorar el seguimiento de envíos y apoyar una planificación logística más eficiente.
+    Esto ayudaría a priorizar recursos, hacer mejor seguimiento de los envíos y planificar mejor la 
+    parte logística.
     """)
 
     st.markdown("---")
 
     st.success("""
-    Este proyecto muestra cómo el análisis de datos y el Machine Learning pueden utilizarse para anticipar riesgos logísticos y apoyar una toma de decisiones más informada dentro de la cadena de suministro.
+    Con este proyecto quise mostrar cómo el análisis de datos y el Machine Learning pueden usarse para 
+    anticipar riesgos logísticos y ayudar a tomar mejores decisiones dentro de la cadena de suministro.
     """)
-            
